@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Match Centre</title>
+<meta name="description" content="Every match, every goal, the tables and the top scorers this season: Champions League, Premier League and La Liga.">
+<meta name="theme-color" content="#0c5132">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c5132'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M16 0v32' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://site.api.espn.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Big+Shoulders+Display:wght@800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --turf: #0c5132;
+    --turf-2: #0f5d3a;
+    --chalk: #ffffff;
+    --touch: #eef3ea;
+    --panel: #ffffff;
+    --ink: #11241b;
+    --muted: #56675d;
+    --line: #d6dfd3;
+    --yellow: #ffd23f;
+    --red: #d8283f;
+    --display: 'Big Shoulders Display', 'Arial Narrow', 'Roboto Condensed', Impact, sans-serif;
+    --body: 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--touch); color: var(--ink); font: 16px/1.45 var(--body); }
+  button, select { font: inherit; color: inherit; }
+  button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  /* ---------- the pitch (page header) ---------- */
+  .pitch {
+    position: relative; overflow: hidden; color: var(--chalk);
+    background: repeating-linear-gradient(90deg, var(--turf) 0 64px, var(--turf-2) 64px 128px);
+    padding: calc(18px + env(safe-area-inset-top)) 18px 16px;
+  }
+  .pitch::before {            /* centre circle */
+    content: ""; position: absolute; top: 50%; right: -64px; width: 168px; height: 168px;
+    margin-top: -84px; border: 3px solid rgba(255,255,255,.28); border-radius: 50%;
+  }
+  .pitch::after {             /* halfway line */
+    content: ""; position: absolute; top: 0; bottom: 0; right: 18.5px; width: 3px;
+    background: rgba(255,255,255,.28);
+  }
+  .pitch-in {
+    position: relative; z-index: 1; max-width: 1180px; margin: 0 auto;
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;
+  }
+  h1 { margin: 0; font: 900 38px/.95 var(--display); letter-spacing: .01em; }
+  .season { margin: 8px 0 0; font-size: 15px; }
+  .fresh { text-align: right; }
+  .refresh {
+    border: 2px solid var(--chalk); border-radius: 999px; background: var(--turf);
+    color: var(--chalk); font-weight: 700; font-size: 15px; padding: 8px 16px; min-height: 44px;
+  }
+  .refresh:active { background: var(--chalk); color: var(--turf); }
+  .refresh:focus-visible, .tab:focus-visible { outline-color: var(--yellow); }
+  .updated { margin: 6px 0 0; font-size: 12.5px; min-height: 18px; white-space: nowrap; }
+
+  /* ---------- competition tabs + view switch ---------- */
+  .bar { position: sticky; top: 0; z-index: 10; background: var(--turf); }
+  .tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    max-width: 1180px; margin: 0 auto; padding: 8px 10px 0;
+  }
+  .tab {
+    border: 0; border-radius: 9px 9px 0 0; min-height: 54px; padding: 8px 6px;
+    background: rgba(0,0,0,.28); color: var(--chalk);
+    font: 800 19px/1.02 var(--display); letter-spacing: .02em;
+  }
+  .tab[aria-selected="true"] { background: var(--touch); color: var(--ink); }
+  .views { display: flex; background: var(--touch); border-bottom: 1px solid var(--line); padding: 0 10px; }
+  .view {
+    flex: 1; border: 0; border-bottom: 4px solid transparent; background: none;
+    padding: 12px 4px 8px; min-height: 46px; font-weight: 700; font-size: 15.5px; color: var(--muted);
+  }
+  .view[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+
+  /* ---------- layout ---------- */
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 14px 12px 28px; }
+  .sec-h { margin: 6px 2px 12px; font: 800 28px/1 var(--display); letter-spacing: .01em; }
+  .note { margin: 10px 2px 0; font-size: 13.5px; color: var(--muted); }
+  .state { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 22px 16px; text-align: center; }
+  .state p { margin: 0 0 12px; }
+  .state p:last-child { margin-bottom: 0; }
+  .btn { border: 2px solid var(--ink); border-radius: 999px; background: var(--ink); color: var(--chalk); font-weight: 700; padding: 9px 18px; min-height: 44px; }
+  .btn.ghost { background: var(--panel); color: var(--ink); }
+  .warn { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: #fff3c9; font-size: 14.5px; }
+  .warn .btn { margin-left: 6px; min-height: 36px; padding: 5px 14px; }
+  .gap { margin-top: 16px; }
+  .notice:empty { display: none; }
+
+  /* ---------- matches ---------- */
+  .tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  .seg { display: inline-flex; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; background: var(--panel); }
+  .seg button { border: 0; background: none; padding: 8px 14px; min-height: 40px; font-weight: 700; font-size: 15px; }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--chalk); }
+  .seg small { font-weight: 400; font-size: 13px; opacity: .85; }
+  .pick { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; }
+  .pick select {
+    border: 2px solid var(--ink); border-radius: 999px; background: var(--panel);
+    padding: 8px 10px; min-height: 44px; max-width: 220px; font-weight: 700; font-size: 15px;
+  }
+
+  .day { margin-top: 20px; content-visibility: auto; contain-intrinsic-size: auto 420px; }
+  .day-h { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 0 2px 8px; font: 800 23px/1.1 var(--display); letter-spacing: .01em; }
+  .rel { font: 700 13px/1 var(--body); letter-spacing: 0; background: var(--yellow); padding: 5px 9px; border-radius: 999px; }
+  .rel.live { background: var(--red); color: var(--chalk); }
+  .sheet { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .m { padding: 10px 12px 11px; border-top: 1px solid var(--line); }
+  .m:first-child { border-top: 0; }
+  .m-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 4px; font-size: 13px; color: var(--muted); }
+  .m-status { flex: none; white-space: nowrap; }
+  .m-extra { text-align: right; }
+  .m.is-pre .m-status { font: 800 19px/1 var(--display); letter-spacing: .02em; color: var(--ink); }
+  .m.is-pre .m-status.soft { font: 400 13px/1.3 var(--body); letter-spacing: 0; color: var(--muted); }
+  .m.is-in .m-status { color: var(--red); font-weight: 700; }
+  .dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--red); animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .25; } }
+  @media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
+
+  .m-team { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 40px; }
+  .m-name { font-weight: 700; font-size: 16.5px; line-height: 1.2; overflow-wrap: anywhere; }
+  .m-team.is-lose .m-name { font-weight: 400; }
+  .m-score {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    min-width: 36px; height: 36px; padding: 0 7px; border-radius: 7px;
+    font: 900 28px/1 var(--display);
+  }
+  .m-score small { font: 700 13px/1 var(--body); }
+  .m-team.is-win .m-score { background: var(--yellow); }
+  .m-team.is-lose .m-score { color: var(--muted); }
+  .m-goals { margin: 0 46px 5px 36px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+  .g { display: inline-block; margin-right: 12px; }
+  .g b { font-weight: 400; color: var(--ink); }
+  .card { display: inline-block; width: 9px; height: 12px; margin-right: 5px; border-radius: 2px; background: var(--red); vertical-align: -1px; }
+
+  /* a little shirt in the club's colours */
+  .kit {
+    --shape: polygon(30% 0, 70% 0, 100% 20%, 89% 46%, 77% 38%, 77% 100%, 23% 100%, 23% 38%, 11% 46%, 0 20%);
+    position: relative; flex: none; display: inline-block; width: 26px; height: 24px;
+    background: var(--ink); clip-path: var(--shape);
+  }
+  .kit::before {
+    content: ""; position: absolute; inset: 1.5px; clip-path: var(--shape);
+    background: linear-gradient(90deg, var(--c2) 0 9%, var(--c1) 9% 91%, var(--c2) 91% 100%);
+  }
+  .kit::after {
+    content: ""; position: absolute; left: 35%; right: 35%; top: 1.5px; height: 22%;
+    background: var(--c2); border-radius: 0 0 50% 50%;
+  }
+  .kit.sm { width: 19px; height: 17.5px; }
+
+  /* ---------- table ---------- */
+  .tbl-wrap { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .tbl th { padding: 9px 3px; font-size: 12.5px; font-weight: 700; color: var(--muted); text-align: center; }
+  .tbl td { height: 46px; padding: 0 3px; border-top: 1px solid var(--line); text-align: center; font-variant-numeric: tabular-nums; }
+  .tbl th.tm, .tbl td.tm { text-align: left; padding-left: 6px; }
+  .tbl .pos { width: 36px; font-weight: 700; box-shadow: inset 5px 0 0 var(--z, transparent); }
+  .tbl .pts { width: 44px; }
+  .tbl td.pts { font: 900 21px/1 var(--display); }
+  .tbl .gd { width: 40px; }
+  .tbl .n { width: 28px; }
+  .tbl tr.is-sel td { background: #fff3c9; }
+  .tbl button {
+    display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0;
+    border: 0; background: none; text-align: left; font-weight: 700; font-size: 15px; line-height: 1.15;
+  }
+  .z-a { --z: #1f9d5b; } .z-b { --z: #2f7fd1; } .z-c { --z: #8f9cab; } .z-d { --z: #e0a100; } .z-x { --z: var(--red); }
+  .legend { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 2px 0; padding: 0; font-size: 13.5px; color: var(--muted); }
+  .legend i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; border-radius: 3px; background: var(--z); vertical-align: -1px; }
+
+  /* ---------- top scorers ---------- */
+  .sc { list-style: none; margin: 0; padding: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .sc li { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 9px 12px; border-top: 1px solid var(--line); }
+  .sc li:first-child { border-top: 0; }
+  .sc-rank { text-align: center; font-weight: 700; color: var(--muted); }
+  .sc-name { display: block; font-weight: 700; font-size: 16.5px; line-height: 1.25; }
+  .sc-team { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 13.5px; color: var(--muted); }
+  .sc-goals { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; height: 38px; padding: 0 7px; border-radius: 7px; font: 900 28px/1 var(--display); }
+  .sc li.is-top .sc-goals { background: var(--yellow); }
+  .more { display: block; margin: 12px auto 0; }
+
+  footer { max-width: 1180px; margin: 0 auto; padding: 4px 14px calc(34px + env(safe-area-inset-bottom)); font-size: 13.5px; color: var(--muted); }
+  footer p { margin: 0 0 6px; max-width: 70ch; }
+
+  @media (max-width: 979.98px) {
+    .sec-h { display: none; }
+    body[data-view="matches"] #sec-table, body[data-view="matches"] #sec-scorers,
+    body[data-view="table"] #sec-matches, body[data-view="table"] #sec-scorers,
+    body[data-view="scorers"] #sec-matches, body[data-view="scorers"] #sec-table { display: none; }
+  }
+  @media (max-width: 359.98px) {
+    h1 { font-size: 34px; }
+    .tab { font-size: 17px; }
+    .tbl .n.opt { display: none; }
+  }
+  @media (min-width: 980px) {
+    h1 { font-size: 64px; }
+    .pitch { padding: 28px 24px 22px; }
+    .views { display: none; }
+    .tabs { padding: 10px 24px 0; gap: 8px; }
+    .tab { min-height: 58px; font-size: 24px; }
+    .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 34px; align-items: start; padding: 22px 24px 36px; }
+    .side { display: grid; gap: 30px; }
+    .notice { grid-column: 1 / -1; }
+    footer { padding-left: 26px; padding-right: 26px; }
+  }
+</style>
+</head>
+<body data-view="matches">
+
+<header class="pitch">
+  <div class="pitch-in">
+    <div>
+      <h1>Match Centre</h1>
+      <p class="season" id="season"></p>
+    </div>
+    <div class="fresh">
+      <button class="refresh" id="refresh" type="button">Refresh</button>
+      <p class="updated" id="updated" aria-live="polite"></p>
+    </div>
+  </div>
+</header>
+
+<nav class="bar" aria-label="Competitions">
+  <div class="tabs" role="tablist" aria-label="Competition" id="tabs"></div>
+  <div class="views" role="tablist" aria-label="What to show" id="views">
+    <button class="view" role="tab" type="button" data-view="matches">Matches</button>
+    <button class="view" role="tab" type="button" data-view="table">Table</button>
+    <button class="view" role="tab" type="button" data-view="scorers">Top scorers</button>
+  </div>
+</nav>
+
+<main class="wrap">
+  <div id="notice" class="notice" aria-live="polite"></div>
+  <section id="sec-matches" aria-labelledby="h-matches">
+    <h2 class="sec-h" id="h-matches">Matches</h2>
+    <div id="matches"></div>
+  </section>
+  <div class="side">
+    <section id="sec-table" aria-labelledby="h-table">
+      <h2 class="sec-h" id="h-table">Table</h2>
+      <div id="table"></div>
+    </section>
+    <section id="sec-scorers" aria-labelledby="h-scorers">
+      <h2 class="sec-h" id="h-scorers">Top scorers</h2>
+      <div id="scorers"></div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <p>Scores, tables and scorers come from ESPN and update every time this page opens. While a match is being played, the page checks for new goals every minute.</p>
+  <p>Kick-off times are shown in this device's own time zone.</p>
+</footer>
+
+<noscript><p style="padding:16px">This page needs JavaScript switched on to fetch the scores.</p></noscript>
+
+<script src="shape.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

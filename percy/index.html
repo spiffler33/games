@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Floor 600: the lift to Olympus</title>
+<meta name="description" content="A reader's own corner for the Percy Jackson books: memory games, the old myths behind each story, stars and words. Fan-made, not official.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0C5B4F">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23C9A24A'/%3E%3Ccircle cx='16' cy='16' r='11.5' fill='%23171A3D'/%3E%3Cpath d='M18.5 5 10 17.5h5L13 27l9.5-13.5h-5z' fill='%23F3DC98'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Floor 600">
+<link rel="preload" as="font" type="font/woff2" href="fonts/limelight-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/lexend-latin.woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-floor="lobby">
+<a class="skip" href="#floor">Skip to this floor</a>
+
+<header class="bar">
+  <a class="plate" href="#lobby" aria-label="Back to the lobby">
+    <span class="arrow arrow-up" aria-hidden="true"></span>
+    <output class="dial" id="dial" aria-live="off">L</output>
+    <span class="arrow arrow-down" aria-hidden="true"></span>
+  </a>
+  <p class="bar-name" id="barName">Lobby</p>
+  <button class="call" id="call" type="button" aria-expanded="false" aria-controls="panel">Floors</button>
+</header>
+
+<div class="shaft">
+  <nav class="panel" id="panel" aria-label="Lift buttons"></nav>
+  <main id="floor" tabindex="-1">
+    <noscript><div class="slab"><p>This page needs JavaScript switched on to run the lift.</p></div></noscript>
+  </main>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+<div class="doors" aria-hidden="true"><i class="door door-l"></i><i class="door door-r"></i></div>
+<p class="toast" id="toast" role="status" aria-live="polite"></p>
+<dialog class="room" id="room" aria-labelledby="roomTitle"></dialog>
+
+<footer class="fine">
+  <p>Made for one reader. Percy Jackson and his world belong to Rick Riordan. This page is not official and has no connection with the author or his publishers. Everything it remembers is saved only on this device.</p>
+  <p>Typefaces: Limelight, Lexend and GFS Neohellenic, used under the SIL Open Font Licence.</p>
+</footer>
+
+<script src="data-books.js"></script>
+<script src="data-world.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

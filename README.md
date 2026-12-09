@@ -61,3 +61,33 @@ node football/tools/snapshot.js
 ```
 
 Plain HTML/CSS/JavaScript, no build step. `shape.js` holds the data-tidying logic shared by the page and the snapshot tool.
+
+## ⚡ Floor 600 (`/percy`)
+
+A reader's own corner for the Percy Jackson books, built as an Art Deco lift. Every floor is either a book that has been read or a room full of the things those books were built from.
+
+**▶️ Open it here: https://spiffler33.github.io/games/percy/**
+
+- 🔢 **Floors 1 to 5**, one per book: "do you remember?" prompts, the ancient myths each book borrows, real places you could visit, and a ten-question quiz that wins a bead
+- 🏛️ **600, Olympus**: the twelve Olympians with Hades and Hestia, each with a room of their own
+- 🔭 **Roof observatory**: nine constellations and the gods hiding in the planets, moons and Moon missions
+- 🛒 **Market**: your name in Greek letters, words with a myth inside, a day-of-the-week decoder (English, French, Hindi), sport and science
+- 🌍 **World room**: who does the same job in Norse, Egyptian, Indian, Japanese and other traditions, and stories that travelled
+- 🏟️ **Arena**: "Who would claim you?", "Myth, or Rick?", the Olympian trial and a lightning round
+- 🗄️ **Basement**: creature files
+- 📿 Beads, drachmas and the chosen name are saved on the device only (`localStorage`). Nothing is sent anywhere and no name is stored in this repo.
+
+### The spoiler rule
+
+Floors 6 to 10 (The Heroes of Olympus) are sealed, and the page holds **no content at all** for a book until that book has been finished. Tapping a sealed button only says the floor is sealed.
+
+### Opening the next floor
+
+Everything a floor needs lives in one entry of `percy/data-books.js`. To open floor 6:
+
+1. Fill in that book's entry in the same shape as books 1 to 5: `short`, `year`, `wall`, `wall2`, `bead`, `line`, `remember`, `myths`, `places`, `quiz`.
+2. Change its `status` to `"read"`, and mark the book after it `"reading"`.
+
+The lift button, the wall colour, the bead on the necklace and the quiz tile all appear by themselves. The rooms (`percy/data-world.js`) can then be topped up with anything the new book makes safe to mention.
+
+Written fresh for this page: nothing is copied from the books, and no cover art or logos are used. Plain HTML/CSS/JavaScript, no build step, fonts self-hosted (Limelight, Lexend, GFS Neohellenic, all SIL Open Font Licence). Fan-made and not official; Percy Jackson belongs to Rick Riordan.

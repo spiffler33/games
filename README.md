@@ -44,12 +44,33 @@ Every match of the current season in the Champions League, Premier League and La
 
 **▶️ Open it here: https://spiffler33.github.io/games/football/**
 
-- 🗂️ Three tabs, one per competition
+- 🗂️ Three tabs, one per competition, and a fourth for the quiz
 - 📋 All matches: who played whom, the score, who won, who scored and when (penalties, own goals and red cards marked)
 - 📅 "Coming up" shows the fixtures still to play, with kick-off times in the phone's own time zone
 - 📊 The league table and the top scorers, next to the matches on a wide screen and one tap away on a phone
 - 👕 Pick a team (or tap it in the table) to see just its matches
 - 🔴 While a match is being played, the page checks for new goals every minute
+
+### The quiz corner
+
+The fourth tab is a football quiz, built on the same idea as the bead quizzes on Floor 600.
+
+- ⚽ **Win all 23 World Cup balls.** There have been 23 World Cups, each with its own ball. Every quiz has ten questions, and seven right wins that ball and opens its story. Win all 23 to earn a star, then the cabinet empties and it starts again.
+- 🕵️ **“Who am I?” questions** built from clues: position, national team, club and shirt number for today's players, and position, country and club for icons such as Pelé, Zidane and Xavi.
+- 🏆 **World Cup questions** on Qatar 2022 and on Canada, Mexico and the USA 2026.
+- 🎯 **Which footballer are you?** Nine questions with no right answers, then the footballer you play like, the club that would sign you and the country that would call you up.
+- 📈 The first eight balls ask about the most famous players, and it gets harder from there. Questions are put together fresh each time, so no two quizzes are the same.
+- 💾 Balls and stars are saved on the device only (`localStorage`). Nothing is sent anywhere.
+
+The ball pictures are one plain football shape in 23 colours: tokens to collect, not drawings of the real balls. No club crests, logos or player photos are used.
+
+**Keeping the players up to date.** Clubs and shirt numbers in `football/quiz-players.js` are read from ESPN's current squad lists and stamped with the date. After a transfer window, refresh them with:
+
+```
+node football/tools/players.js
+```
+
+The list of players to include, with their fun facts, is `football/tools/stars.json`. Everything written by hand (the balls, the World Cup questions, the icons and the footballer game) is in `football/quiz-data.js`.
 
 ### Where the scores come from
 

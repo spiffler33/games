@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Match Centre</title>
-<meta name="description" content="Every match, every goal, the tables and the top scorers this season: Champions League, Premier League and La Liga.">
+<meta name="description" content="Every match, every goal, the tables and the top scorers this season: Champions League, Premier League and La Liga. Plus a football quiz with 23 World Cup balls to win.">
 <meta name="theme-color" content="#0c5132">
 <meta name="color-scheme" content="light">
 <meta name="robots" content="noindex">
@@ -68,7 +68,7 @@
   /* ---------- competition tabs + view switch ---------- */
   .bar { position: sticky; top: 0; z-index: 10; background: var(--turf); }
   .tabs {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
     max-width: 1180px; margin: 0 auto; padding: 8px 10px 0;
   }
   .tab {
@@ -76,6 +76,7 @@
     background: rgba(0,0,0,.28); color: var(--chalk);
     font: 800 19px/1.02 var(--display); letter-spacing: .02em;
   }
+  .tab[data-league="quiz"] { background: var(--yellow); color: var(--ink); }
   .tab[aria-selected="true"] { background: var(--touch); color: var(--ink); }
   .views { display: flex; background: var(--touch); border-bottom: 1px solid var(--line); padding: 0 10px; }
   .view {
@@ -190,6 +191,86 @@
   .sc li.is-top .sc-goals { background: var(--yellow); }
   .more { display: block; margin: 12px auto 0; }
 
+  /* ---------- quiz corner ---------- */
+  /* The section is called quiz-root, not quiz, so that the address #quiz does not make the browser jump to it. */
+  #quiz-root { display: none; }
+  body[data-tab="quiz"] #quiz-root { display: block; }
+  body[data-tab="quiz"] .views, body[data-tab="quiz"] #sec-matches, body[data-tab="quiz"] .side,
+  body[data-tab="quiz"] .fresh, body[data-tab="quiz"] #notice, body[data-tab="quiz"] footer { display: none; }
+  body[data-tab="quiz"] .wrap { display: block; }
+  .qz { max-width: 680px; margin: 0 auto; }
+  .qz-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 14px 18px; margin-bottom: 14px; }
+  .qz-card h2 { margin: 0 0 8px; font: 800 28px/1.05 var(--display); letter-spacing: .01em; }
+  .qz-card h3 { margin: 0; font: 800 26px/1.05 var(--display); letter-spacing: .01em; }
+  .qz-card p { margin: 0 0 12px; }
+  .qz-card .note { margin: 0 0 12px; }
+  .qz-card .eyebrow, .qz-card .rep-k { margin: 0 0 3px; font-size: 13.5px; font-weight: 700; color: var(--muted); }
+  .qz-card .tally { margin-bottom: 10px; font-size: 15.5px; color: var(--muted); }
+  .tally b { margin-right: 6px; font: 900 44px/1 var(--display); color: var(--ink); }
+  .qz-card .stars { font-size: 22px; letter-spacing: 2px; color: #b98200; }
+  .stars small { margin-left: 8px; font-size: 13.5px; letter-spacing: 0; color: var(--muted); }
+  a.btn { display: inline-flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; line-height: 1.2; }
+  .btn.big { display: flex; width: 100%; min-height: 52px; font-size: 17px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+  .cabinet { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 4px; margin: 18px 0 12px; padding: 0; }
+  .cell { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; border-radius: 10px; text-decoration: none; color: var(--muted); font: 800 17px/1 var(--display); letter-spacing: .02em; }
+  .cell.is-won { color: var(--ink); }
+  .ball { display: block; width: 54px; height: 54px; }
+  .ball.big { flex: none; width: 78px; height: 78px; }
+  .b-skin { fill: #fff; }
+  .b-patch { fill: var(--ball); }
+  .b-seam { stroke: var(--ball); stroke-width: 2.2; stroke-linecap: round; }
+  .b-ring { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+  .ball.is-off .b-skin { fill: none; }
+  .ball.is-off .b-patch { fill: #cdd6ca; }
+  .ball.is-off .b-seam { stroke: #cdd6ca; }
+  .ball.is-off .b-ring { stroke: #a4b0a6; stroke-dasharray: 3 3.6; }
+  .crumb { margin: 0 2px 10px; font-weight: 700; }
+  .crumb a { color: var(--ink); }
+  .ball-top, .prize { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .ball-top h2 { margin: 0; }
+  .prize { margin-top: 4px; padding: 12px; border-radius: 10px; background: #fff3c9; }
+  .story { display: grid; gap: 6px; margin: 0 0 12px; }
+  .story div { display: flex; gap: 10px; }
+  .story dt { flex: none; width: 132px; font-size: 14.5px; color: var(--muted); }
+  .story dd { margin: 0; font-weight: 700; }
+  .quiz-top { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; font-size: 13.5px; font-weight: 700; color: var(--muted); }
+  .pips { display: flex; gap: 5px; margin-bottom: 16px; }
+  .pip { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
+  .pip.is-yes { background: #1f9d5b; }
+  .pip.is-no { background: var(--red); }
+  .pip.is-now { background: var(--ink); }
+  .qz-card .q-lead { margin: 0 0 6px; font: 800 28px/1.05 var(--display); letter-spacing: .01em; }
+  .qz-card .q-text { margin: 0 0 16px; font-size: 19.5px; font-weight: 700; line-height: 1.3; }
+  .clues { list-style: none; margin: 0 0 16px; padding: 0; font-size: 17.5px; line-height: 1.35; }
+  .clues li { position: relative; padding: 8px 0 8px 24px; border-top: 1px solid var(--line); }
+  .clues li:first-child { border-top: 0; }
+  .clues li::before { content: ""; position: absolute; left: 2px; top: 14px; width: 10px; height: 10px; border: 2px solid var(--ink); border-radius: 50%; background: var(--yellow); }
+  .opts { display: grid; gap: 9px; }
+  .opt { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 12px; background: var(--panel); text-align: left; font-size: 17px; font-weight: 700; line-height: 1.2; }
+  .opt-key { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--touch); font: 800 16px/1 var(--display); }
+  .opt:disabled { cursor: default; color: var(--ink); }
+  .opt.is-right { border-color: #1f9d5b; background: #dff3e6; }
+  .opt.is-wrong { border-color: var(--red); background: #fbe3e6; }
+  .opt.is-dim { border-color: var(--line); color: var(--muted); }
+  .after { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); outline: none; }
+  .qz-card .verdict { margin-bottom: 6px; font-size: 18.5px; font-weight: 700; }
+  .verdict.is-yes { color: #157a45; }
+  .verdict.is-no { color: #b01e33; }
+  .qz-card .score { margin: 8px 0 10px; font: 900 76px/1 var(--display); }
+  .score small { font: 700 18px/1 var(--body); color: var(--muted); }
+  .report { display: grid; gap: 14px; margin: 6px 0 14px; }
+  .report > div { padding-top: 14px; border-top: 1px solid var(--line); }
+  .report > div:first-child { padding-top: 0; border-top: 0; }
+  .report h2 { margin-bottom: 6px; }
+  .report p:last-child { margin-bottom: 0; }
+  .done { margin-bottom: 8px; padding: 14px; border-radius: 10px; background: #fff3c9; }
+  .qz-card .done-big { margin-bottom: 8px; font: 900 32px/1 var(--display); }
+  .linkish { border: 0; background: none; padding: 8px; font-size: 14.5px; text-decoration: underline; color: var(--muted); }
+  .qz-foot { margin: 4px 0 0; text-align: center; }
+  .qz > .note { margin: 0 4px 6px; }
+  @media (min-width: 520px) { .cabinet { grid-template-columns: repeat(6, 1fr); } .qz-card { padding: 20px 20px 22px; } }
+
   footer { max-width: 1180px; margin: 0 auto; padding: 4px 14px calc(34px + env(safe-area-inset-bottom)); font-size: 13.5px; color: var(--muted); }
   footer p { margin: 0 0 6px; max-width: 70ch; }
 
@@ -199,9 +280,11 @@
     body[data-view="table"] #sec-matches, body[data-view="table"] #sec-scorers,
     body[data-view="scorers"] #sec-matches, body[data-view="scorers"] #sec-table { display: none; }
   }
+  @media (max-width: 419.98px) { .tab { font-size: 17px; padding: 8px 4px; } }
+  @media (max-width: 379.98px) { .tab { font-size: 15.5px; padding: 8px 3px; letter-spacing: 0; } }
+  @media (max-width: 339.98px) { .tab { font-size: 14px; } }
   @media (max-width: 359.98px) {
     h1 { font-size: 34px; }
-    .tab { font-size: 17px; }
     .tbl .n.opt { display: none; }
   }
   @media (min-width: 980px) {
@@ -243,6 +326,7 @@
 
 <main class="wrap">
   <div id="notice" class="notice" aria-live="polite"></div>
+  <section id="quiz-root" aria-label="Football quiz"></section>
   <section id="sec-matches" aria-labelledby="h-matches">
     <h2 class="sec-h" id="h-matches">Matches</h2>
     <div id="matches"></div>
@@ -267,6 +351,9 @@
 <noscript><p style="padding:16px">This page needs JavaScript switched on to fetch the scores.</p></noscript>
 
 <script src="shape.js"></script>
+<script src="quiz-data.js"></script>
+<script src="quiz-players.js"></script>
+<script src="quiz.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

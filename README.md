@@ -44,7 +44,7 @@ Every match of the current season in the Champions League, Premier League and La
 
 **▶️ Open it here: https://spiffler33.github.io/games/football/**
 
-- 🗂️ Three tabs, one per competition, and a fourth for the quiz
+- 🗂️ Three tabs, one per competition, a fourth for the quiz and a fifth for the trophy finder
 - 📋 All matches: who played whom, the score, who won, who scored and when (penalties, own goals and red cards marked)
 - 📅 "Coming up" shows the fixtures still to play, with kick-off times in the phone's own time zone
 - 📊 The league table and the top scorers, next to the matches on a wide screen and one tap away on a phone
@@ -71,6 +71,20 @@ node football/tools/players.js
 ```
 
 The list of players to include, with their fun facts, is `football/tools/stars.json`. Everything written by hand (the balls, the World Cup questions, the icons and the footballer game) is in `football/quiz-data.js`.
+
+### The trophy finder
+
+The fifth tab answers "what have they won?". Type a player, a club, a country or a World Cup year and it lists the trophies.
+
+- 🏆 **Players** get two lists: what they won with a team (club by club, then country) and what they won on their own (Ballon d'Or, golden boots, team-of-the-year places and so on).
+- 🏟️ **Clubs and countries** get every trophy with how many times and which seasons.
+- 🌍 **World Cups** (type a year such as `2022`) show the champions, runners-up, top scorer, best player and the other awards.
+- 🔢 A gold number is how many times. A grey number is a runner-up or third-place finish, which is worth showing but is not a trophy.
+- Long lists fold after twelve lines with a "Show all" button.
+
+**Where it comes from.** The page asks English Wikipedia directly from the browser each time (its public API), finds the page's Honours section and shows it as plain lists. So it covers any footballer, club or national team Wikipedia has a page for, and it is as up to date, and as right or wrong, as Wikipedia is that day. Every result links to the Wikipedia page it came from (text shared under CC BY-SA 4.0). Only football pages are offered: results for other sports, films, seasons and "history of" pages are filtered out.
+
+Nothing is saved and there is no key or account. If Wikipedia is busy or the phone is offline, the page says so and offers "Try again". All of it is in `football/trophies.js`.
 
 ### Where the scores come from
 

@@ -10,18 +10,20 @@
   const S = window.FootballShape;
   const API = 'https://site.api.espn.com/apis';
   const LEAGUES = [
-    { key: 'ucl',    slug: 'uefa.champions', name: 'Champions League' },
-    { key: 'pl',     slug: 'eng.1',          name: 'Premier League' },
-    { key: 'laliga', slug: 'esp.1',          name: 'La Liga' },
+    { key: 'ucl',    slug: 'uefa.champions', name: 'Champions League', short: 'Champions' },
+    { key: 'pl',     slug: 'eng.1',          name: 'Premier League',   short: 'Premier' },
+    { key: 'laliga', slug: 'esp.1',          name: 'La Liga',          short: 'La Liga' },
   ];
-  const TABS = LEAGUES.concat([{ key: 'quiz', name: 'Quiz' }]);     // the quiz corner lives in quiz.js
+  // Two more tabs that are not scores: the quiz corner (quiz.js) and the trophy finder (trophies.js).
+  const TABS = LEAGUES.concat([{ key: 'quiz', name: 'Quiz', short: 'Quiz' }, { key: 'trophies', name: 'Trophies', short: 'Trophies' }]);
+  const EXTRA = { quiz: () => window.FootballQuiz, trophies: () => window.FootballTrophies };
   const VIEWS = ['matches', 'table', 'scorers'];
   const SCORERS_SHORT = 20;
   const SEASON = S.seasonOf(new Date());
   const SEASON_MONTHS = S.seasonMonths(SEASON);
   const DAY = 864e5;
 
-  const state = { league: 'ucl', view: 'matches', mode: 'results', team: {}, allScorers: {}, quizPath: '' };
+  const state = { league: 'ucl', view: 'matches', mode: 'results', team: {}, allScorers: {}, sub: '' };
   const store = {};          // what we know about each competition
   const painted = {};        // last HTML written into each container
 
@@ -302,13 +304,15 @@
   function render() {
     const key = state.league, L = store[key];
     document.body.dataset.view = state.view;
-    document.body.dataset.tab = key === 'quiz' ? 'quiz' : 'scores';
+    document.body.dataset.tab = EXTRA[key] ? key : 'scores';
+    document.body.dataset.kind = EXTRA[key] ? 'extra' : 'scores';
     for (const b of $('tabs').children) { const on = b.dataset.league === key; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; }
     for (const b of $('views').children) b.setAttribute('aria-selected', b.dataset.view === state.view);
-    if (key === 'quiz') {
+    if (EXTRA[key]) {
       $('updated').textContent = '';
       paint('notice', '');
-      if (window.FootballQuiz) window.FootballQuiz.render(state.quizPath);
+      const page = EXTRA[key]();
+      if (page) page.render(state.sub);
       return;
     }
 
@@ -347,44 +351,44 @@
     if (window.scrollY > y) window.scrollTo(0, y);
   }
   function saveHash() {
-    const h = state.league === 'quiz'
-      ? '#quiz' + (state.quizPath ? '/' + state.quizPath : '')
+    const h = EXTRA[state.league]
+      ? '#' + state.league + (state.sub ? '/' + state.sub : '')
       : '#' + state.league + (state.view !== 'matches' ? '/' + state.view : '');
     if (location.hash !== h) history.replaceState(null, '', h);
   }
   function readHash() {
     const parts = location.hash.replace(/^#/, '').split('/'), lg = parts[0], view = parts[1];
-    if (lg === 'quiz') { state.league = 'quiz'; state.quizPath = parts.slice(1).join('/'); return; }
+    if (EXTRA[lg]) { state.league = lg; state.sub = parts.slice(1).join('/'); return; }
     if (LEAGUES.some(x => x.key === lg)) state.league = lg;
     if (VIEWS.includes(view)) state.view = view;
   }
   function show(change) {
     Object.assign(state, change);
     saveHash();
-    if (state.league === 'quiz') { render(); return; }
+    if (EXTRA[state.league]) { render(); return; }
     const L = store[state.league];
     if (!L || (!L.loaded && !L.loading)) load(state.league); else render();
   }
 
   $('season').textContent = `${SEASON}–${String((SEASON + 1) % 100).padStart(2, '0')} season`;
-  $('tabs').innerHTML = TABS.map(l => `<button class="tab" role="tab" type="button" data-league="${l.key}">${esc(l.name)}</button>`).join('');
+  $('tabs').innerHTML = TABS.map(l => `<button class="tab" role="tab" type="button" data-league="${l.key}"><span class="t-full">${esc(l.name)}</span><span class="t-short">${esc(l.short)}</span></button>`).join('');
 
   $('tabs').addEventListener('click', e => {
     const b = e.target.closest('[data-league]');
-    if (b && (b.dataset.league !== state.league || state.quizPath)) { show({ league: b.dataset.league, quizPath: '' }); toTop(); }
+    if (b && (b.dataset.league !== state.league || state.sub)) { show({ league: b.dataset.league, sub: '' }); toTop(); }
   });
   $('tabs').addEventListener('keydown', e => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     const i = TABS.findIndex(l => l.key === state.league);
     const next = TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length].key;
-    show({ league: next, quizPath: '' });
+    show({ league: next, sub: '' });
     $('tabs').querySelector(`[data-league="${next}"]`).focus();
   });
   $('views').addEventListener('click', e => {
     const b = e.target.closest('[data-view]');
     if (b && b.dataset.view !== state.view) { show({ view: b.dataset.view }); toTop(); }
   });
-  $('refresh').addEventListener('click', () => { if (state.league !== 'quiz') load(state.league); });
+  $('refresh').addEventListener('click', () => { if (!EXTRA[state.league]) load(state.league); });
 
   document.addEventListener('click', e => {
     const mode = e.target.closest('[data-mode]');
@@ -398,12 +402,12 @@
       return;
     }
     if (e.target.closest('#more-scorers')) { state.allScorers[state.league] = !state.allScorers[state.league]; render(); return; }
-    if (e.target.closest('[data-retry]') && state.league !== 'quiz') load(state.league);
+    if (e.target.closest('[data-retry]') && !EXTRA[state.league]) load(state.league);
   });
   document.addEventListener('change', e => {
     if (e.target.id === 'team-pick') { state.team[state.league] = e.target.value; render(); }
   });
-  window.addEventListener('hashchange', () => { readHash(); show({}); if (state.league === 'quiz') toTop(); });
+  window.addEventListener('hashchange', () => { readHash(); show({}); if (EXTRA[state.league]) toTop(); });
 
   // While a match is on (or about to start), look for new goals every minute.
   setInterval(() => {
